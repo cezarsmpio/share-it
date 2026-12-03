@@ -14,6 +14,27 @@ function missingParam(network: NetworkDefinition, param: string): ShareItError {
 }
 
 /**
+ * The shared page URL is embedded in links built for third-party platforms,
+ * so only absolute http(s) URLs are accepted. This rejects schemes such as
+ * `javascript:` or `data:` that could turn a share link into a phishing or
+ * script-injection vector.
+ */
+function assertValidShareUrl(url: string | undefined): void {
+  if (url === undefined) return;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new ShareItError('INVALID_PARAM', `"url" must be an absolute http(s) URL: "${url}"`);
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new ShareItError('INVALID_PARAM', `"url" must use http or https: "${url}"`);
+  }
+}
+
+/**
  * Mastodon instances are supplied by users, so only a host is accepted. This
  * keeps the generated URL on the expected host and prevents path injection.
  */
@@ -90,6 +111,7 @@ export function createShareUrl(network: ShareNetworkName, params: ShareParams = 
     const value = params[required];
     if (value === undefined || value === '') throw missingParam(definition, required);
   }
+  assertValidShareUrl(params.url);
 
   const base = resolveInstance(definition, params.instance);
   const query = buildQuery(definition, params);
