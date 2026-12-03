@@ -32,7 +32,6 @@
     "check": "npm run typecheck && npm test && npm run build && npm run verify:dist && npm run lint:package",
     "size": "node scripts/size.ts",
     "prepublishOnly": "npm run check",
-    "prepare": "npm run build",
     "bench:variants": "node --experimental-bench --bench --bench-isolation=none bench/variants.bench.ts",
     "bench:dom": "node --experimental-bench --bench --bench-isolation=none bench/scenarios.bench.ts",
     "bench:click": "node --experimental-bench --bench --bench-isolation=none bench/click-variants.bench.ts",
