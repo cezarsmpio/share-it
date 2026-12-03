@@ -1,0 +1,20 @@
+# Final optimization run
+# node v26.13.1
+(node:2506690) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+benchmark | samples | mean rate | 95% CI | median rate | warning
+facebook / legacy | 25 | 964.39k ops/s | [934.81k ops/s, 993.97k ops/s] | 988.03k ops/s | noisy
+facebook / v2 baseline | 25 | 1.02M ops/s | [988.49k ops/s, 1.06M ops/s] | 1.05M ops/s | noisy, skewed
+facebook / v2 current | 25 | 1.36M ops/s | [1.26M ops/s, 1.46M ops/s] | 1.41M ops/s | noisy, skewed
+x / legacy | 25 | 422.55k ops/s | [417.21k ops/s, 427.88k ops/s] | 425.99k ops/s |
+x / v2 baseline | 25 | 396.83k ops/s | [392.65k ops/s, 401.01k ops/s] | 397.40k ops/s |
+x / v2 current | 25 | 457.21k ops/s | [450.97k ops/s, 463.46k ops/s] | 460.13k ops/s | skewed
+pinterest / legacy | 25 | 414.00k ops/s | [409.30k ops/s, 418.69k ops/s] | 416.87k ops/s | skewed
+pinterest / v2 baseline | 25 | 392.95k ops/s | [372.35k ops/s, 413.56k ops/s] | 397.52k ops/s | noisy
+pinterest / v2 current | 25 | 605.41k ops/s | [595.56k ops/s, 615.26k ops/s] | 608.71k ops/s |
+mastodon / v2 baseline | 25 | 372.30k ops/s | [369.37k ops/s, 375.23k ops/s] | 373.05k ops/s |
+mastodon / v2 current | 25 | 513.18k ops/s | [454.20k ops/s, 572.16k ops/s] | 561.80k ops/s | noisy, skewed
+email / v2 baseline | 25 | 188.30k ops/s | [137.01k ops/s, 239.58k ops/s] | 169.66k ops/s | noisy
+email / v2 current | 25 | 698.36k ops/s | [630.70k ops/s, 766.01k ops/s] | 746.52k ops/s | noisy, skewed
+
+13 completed, 0 failed, 0 skipped

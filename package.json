@@ -1,35 +1,78 @@
 {
   "name": "share.it",
-  "version": "1.1.0",
-  "description": "Modern share. No dependencies. Just JS. Just 2kb gzipped.",
-  "main": "src/shareit.dist.js",
+  "version": "2.0.0",
+  "description": "Modern, dependency-free social sharing. TypeScript-first, tree-shakeable, under 3 kB gzipped.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "compile": "rollup --config rollup.config.js",
-    "prepare": "npm run compile"
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90 --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/types.ts\" \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "bench": "node --experimental-bench --bench --bench-isolation=none \"bench/**/*.bench.ts\"",
+    "check": "npm run typecheck && npm test && npm run build && npm run verify:dist && npm run lint:package",
+    "size": "node scripts/size.ts",
+    "prepublishOnly": "npm run check",
+    "prepare": "npm run build",
+    "bench:variants": "node --experimental-bench --bench --bench-isolation=none bench/variants.bench.ts",
+    "bench:dom": "node --experimental-bench --bench --bench-isolation=none bench/scenarios.bench.ts",
+    "bench:click": "node --experimental-bench --bench --bench-isolation=none bench/click-variants.bench.ts",
+    "verify:dist": "node scripts/verify-dist.mjs",
+    "lint:package": "publint"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cezarlz/share-it.git"
+    "url": "git+https://github.com/cezarsmpio/share-it.git"
   },
   "keywords": [
     "share",
-    "share",
-    "data",
-    "button",
-    "share"
+    "social",
+    "share-buttons",
+    "facebook",
+    "x",
+    "linkedin",
+    "reddit",
+    "whatsapp",
+    "telegram",
+    "bluesky",
+    "threads",
+    "mastodon",
+    "typescript",
+    "zero-dependencies"
   ],
   "author": "Cezar Luiz",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/cezarlz/share-it/issues"
+    "url": "https://github.com/cezarsmpio/share-it/issues"
   },
-  "homepage": "https://github.com/cezarlz/share-it#readme",
+  "homepage": "https://github.com/cezarsmpio/share-it#readme",
+  "engines": {
+    "node": ">=18"
+  },
   "devDependencies": {
-    "babel-core": "^6.26.0",
-    "babel-plugin-transform-object-rest-spread": "^6.26.0",
-    "rollup": "^0.56.2",
-    "rollup-plugin-babel": "^3.0.3",
-    "rollup-plugin-uglify": "^3.0.0"
+    "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.8",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,0 +1,9 @@
+# share lookup variants
+(node:2504421) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+benchmark | samples | mean rate | 95% CI | median rate | warning
+manual walk + read | 25 | 222.12k ops/s | [190.25k ops/s, 253.98k ops/s] | 218.54k ops/s | noisy, skewed
+closest selector + read | 25 | 264.66k ops/s | [237.49k ops/s, 291.82k ops/s] | 311.62k ops/s | noisy
+current findShareElement + getShareUrl | 25 | 354.40k ops/s | [337.58k ops/s, 371.21k ops/s] | 374.68k ops/s | noisy, skewed
+
+3 completed, 0 failed, 0 skipped

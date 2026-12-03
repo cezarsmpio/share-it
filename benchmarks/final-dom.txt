@@ -1,0 +1,12 @@
+# Final optimization run
+# node v26.13.1
+(node:2506810) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+benchmark | samples | mean rate | 95% CI | median rate | warning
+init 1,000 buttons / delegated | 25 | 3.03M ops/s | [2.21M ops/s, 3.85M ops/s] | 4.33M ops/s | noisy
+init 1,000 buttons / per-element listeners | 25 | 4.15k ops/s | [3.85k ops/s, 4.44k ops/s] | 4.31k ops/s | noisy, skewed
+click / delegated | 25 | 133.99k ops/s | [130.16k ops/s, 137.82k ops/s] | 135.59k ops/s | noisy, skewed
+click / per-element listener | 25 | 204.55k ops/s | [203.29k ops/s, 205.81k ops/s] | 204.93k ops/s | skewed
+read attributes and build URL | 25 | 747.68k ops/s | [740.67k ops/s, 754.70k ops/s] | 752.65k ops/s | skewed
+
+5 completed, 0 failed, 0 skipped

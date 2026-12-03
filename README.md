@@ -1,307 +1,393 @@
-# share-it
+# share.it
 
-> Modern share. No dependencies. Just JS. Just 2kb gzipped.
+> Modern sharing for the networks people actually use. TypeScript-first, zero
+> dependencies, under 3 kB gzipped.
 
-Use share-it with one click and share your data easily!
+share.it turns any button or link into a share link for Facebook, X, LinkedIn,
+Reddit, Pinterest, WhatsApp, Telegram, Bluesky, Threads, Mastodon, email, and
+Hacker News.
 
-See share-it in action: http://cezarlz.github.io/share-it/
-
-![harjrwfvmr](https://cloud.githubusercontent.com/assets/954889/26737838/3bb9291e-47a2-11e7-8525-18bff2acc1ea.gif)
-
-
-## Supported Social Networks
-* [Facebook](#facebook)
-* [Twitter](#twitter)
-* [Google+](#google)
-* [Pinterest](#pinterest)
-* [Linked In](#linked-in)
-* [Buffer](#buffer)
-* [Digg](#digg)
-* [StumbleUpon](#stumbleupon)
-* [Tumblr](#tumblr)
-* [Reddit](#reddit)
-* [Evernote](#evernote)
-* [Wordpress](#wordpress)
-* [Pocket](#pocket)
-* **[Whatsapp](#whatsapp)**
+- **TypeScript first** — written in TypeScript, shipped with declarations.
+- **Framework agnostic** — use the DOM class or the pure URL API with React,
+  Vue, Svelte, Solid, Astro, or plain JavaScript.
+- **No dependencies** — no SDKs, trackers, or runtime helpers.
+- **One source of truth** — the same network registry powers the DOM binding and
+  the standalone API.
+- **Delegated clicks** — one listener handles every share button, including
+  elements added after `init()`.
+- **SSR safe** — importing the package and building URLs never touches the DOM.
 
 ## Install
 
-Using bower:
-```
-bower install --save share-it
-```
-
-Using npm:
-```
-npm install --save share.it
+```bash
+npm install share.it
 ```
 
-## Usage
-```javascript
-var share = new ShareIt({
-  specs: {
-    width: 720,
-    height: 300
-  }
+```bash
+pnpm add share.it
+# yarn add share.it
+# bun add share.it
+```
+
+CDN (ES modules):
+
+```html
+<script type="module">
+  import ShareIt from 'https://esm.sh/share.it@2';
+  new ShareIt().init();
+</script>
+```
+
+Bower support was removed in v2.
+
+## Quick start
+
+```ts
+import ShareIt from 'share.it';
+
+const share = new ShareIt({
+  specs: { width: 720, height: 420 },
 });
 
 share.init();
 ```
 
-After initialization, just put `data-share` attribute in your target button or whatever element.
+Then put one share attribute on the element that should open the share window:
+
 ```html
-<button
-  class="btn"
-  data-share
-  data-share-facebook
-  data-share-facebook-url="http://example.com"
->
-  Share on Facebook
+<button data-share-x-url="https://example.com/article">
+  Share on X
 </button>
 
 <button
-  class="btn"
-  data-share
-  data-share-whatsapp
-  data-share-whatsapp-text="Hi guys, like share-it!"
+  data-share-x-url="https://example.com/article"
+  data-share-x-title="Read this article"
+  data-share-x-via="cezarsmpio"
+  data-share-x-hashtags="typescript,webdev"
 >
-  Share on Whatsapp (only mobile)
+  Share on X with details
 </button>
+```
+
+No `data-share` marker is required. No `data-share-x` marker is required.
+`data-share-x-url` alone is enough for X, and `data-share-facebook-url` alone is
+enough for Facebook.
+
+## Networks
+
+| Network     | Key          | Accepted parameters                       |
+| ----------- | ------------ | ----------------------------------------- |
+| Facebook    | `facebook`   | `url`                                     |
+| X           | `x`          | `url`, `title`, `text`, `via`, `hashtags` |
+| LinkedIn    | `linkedin`   | `url`                                     |
+| Reddit      | `reddit`     | `url`, `title`, `text`                    |
+| Pinterest   | `pinterest`  | `url`, `title`, `text`, `image`           |
+| WhatsApp    | `whatsapp`   | `url`, `title`, `text`                    |
+| Telegram    | `telegram`   | `url`, `title`, `text`                    |
+| Bluesky     | `bluesky`    | `url`, `title`, `text`                    |
+| Threads     | `threads`    | `url`, `title`, `text`                    |
+| Mastodon    | `mastodon`   | `instance`, `url`, `title`, `text`        |
+| Email       | `email`      | `subject`, `body`, `url`, `title`, `text` |
+| Hacker News | `hackernews` | `url`, `title`, `text`                    |
+
+`twitter` remains available as an alias for `x`, including
+`data-share-twitter-*` attributes. Mastodon defaults to `mastodon.social`.
+
+### Removed networks
+
+Google+ (the product no longer exists), Digg, StumbleUpon, Delicious, Evernote,
+WordPress, Buffer, Tumblr, and Pocket were removed in v2.
+
+### Network examples
+
+```html
+<!-- X -->
+<button
+  data-share-x-url="https://example.com/article"
+  data-share-x-title="Read this article"
+  data-share-x-via="cezarsmpio"
+  data-share-x-hashtags="typescript,webdev"
+>
+  Share on X
+</button>
+
+<!-- LinkedIn -->
+<button data-share-linkedin-url="https://example.com/article">
+  Share on LinkedIn
+</button>
+
+<!-- Reddit -->
+<button
+  data-share-reddit-url="https://example.com/article"
+  data-share-reddit-title="Read this article"
+>
+  Share on Reddit
+</button>
+
+<!-- Pinterest -->
+<button
+  data-share-pinterest-url="https://example.com/article"
+  data-share-pinterest-image="https://example.com/cover.png"
+  data-share-pinterest-title="Read this article"
+>
+  Save on Pinterest
+</button>
+
+<!-- WhatsApp -->
+<button
+  data-share-whatsapp-url="https://example.com/article"
+  data-share-whatsapp-title="Read this article"
+>
+  Share on WhatsApp
+</button>
+
+<!-- Telegram -->
+<button
+  data-share-telegram-url="https://example.com/article"
+  data-share-telegram-title="Read this article"
+>
+  Share on Telegram
+</button>
+
+<!-- Bluesky -->
+<button
+  data-share-bluesky-url="https://example.com/article"
+  data-share-bluesky-title="Read this article"
+>
+  Share on Bluesky
+</button>
+
+<!-- Threads -->
+<button
+  data-share-threads-url="https://example.com/article"
+  data-share-threads-title="Read this article"
+>
+  Share on Threads
+</button>
+
+<!-- Mastodon -->
+<button
+  data-share-mastodon-instance="fosstodon.org"
+  data-share-mastodon-url="https://example.com/article"
+  data-share-mastodon-title="Read this article"
+>
+  Share on Mastodon
+</button>
+
+<!-- Email -->
+<button
+  data-share-email-subject="Read this article"
+  data-share-email-body="I thought you would like this: https://example.com/article"
+>
+  Share by email
+</button>
+
+<!-- Hacker News -->
+<button
+  data-share-hackernews-url="https://example.com/article"
+  data-share-hackernews-title="Read this article"
+>
+  Submit to Hacker News
+</button>
+```
+
+## Framework usage
+
+The pure API is the integration point for component frameworks. It builds a URL
+and never touches the DOM.
+
+### React
+
+```tsx
+import { createShareUrl } from 'share.it';
+
+export function ShareOnBluesky({ url, title }: { url: string; title: string }) {
+  return (
+    <a
+      href={createShareUrl('bluesky', { url, title })}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Share on Bluesky
+    </a>
+  );
+}
+```
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { computed } from 'vue';
+import { createShareUrl } from 'share.it';
+
+const props = defineProps<{ url: string; title: string }>();
+const href = computed(() => createShareUrl('x', props));
+</script>
+
+<template>
+  <a :href="href" target="_blank" rel="noopener noreferrer">Share on X</a>
+</template>
+```
+
+### Native share sheet
+
+```ts
+import { canShareNatively, shareNatively } from 'share.it';
+
+if (canShareNatively()) {
+  await shareNatively({
+    title: document.title,
+    text: 'Read this article',
+    url: location.href,
+  });
+}
 ```
 
 ## API
 
-### Init params
-Property|Type|Default|Required?
----------|----|-------|---------
-specs.width|`number`|`550`|No
-specs.height|`number`|`350`|No
-target|`string`|`'_blank'`|No
-newTab|`boolean`|`false`|No
+### `new ShareIt(options?)`
 
-_In `specs`, you can use another values. [See more here](http://www.w3schools.com/jsref/met_win_open.asp)._
+```ts
+interface ShareItOptions {
+  specs?: Record<string, string | number | boolean>;
+  target?: string;
+  newTab?: boolean;
+  root?: Document | Element;
+}
+```
 
-For example:
-```javascript
-var share = new ShareIt({
-  specs: {
-    left: 20,
-    top: 20,
-    menubar: 'no',
-    titlebar: 'yes',
-    resizable: 'no'
+| Option   | Default                         | Description                                      |
+| -------- | ------------------------------- | ------------------------------------------------ |
+| `specs`  | `{ width: 550, height: 350 }`   | Window features merged with the default size.    |
+| `target` | `'_blank'`                      | `window.open` target.                            |
+| `newTab` | `false`                         | Skip popup features and open a normal tab.       |
+| `root`   | `document` when `init()` is run | Root for delegated clicks.                       |
+
+Boolean feature values are converted to `yes` / `no`.
+
+### Methods
+
+| Method                  | Description                                                   |
+| ----------------------- | ------------------------------------------------------------- |
+| `init(root?)`           | Starts delegated clicks. Defaults to `root` then `document`.  |
+| `destroy()`             | Removes the listener. Safe to call repeatedly.                |
+| `getSpecs()`            | Returns the `window.open` feature string.                     |
+| `getMediaUrl(element)`  | v1-compatible alias for `getShareUrl(element)`.               |
+
+### Pure functions
+
+| Function                                  | Description                                              |
+| ----------------------------------------- | -------------------------------------------------------- |
+| `createShareUrl(network, params?)`        | Builds a share URL without a DOM.                        |
+| `getShareUrl(element)`                    | Builds a URL from an element's `data-share-*` attributes. |
+| `getShareParams(element)`                 | Returns `{ network, params }` for an element.            |
+| `getShareNetwork(element)`                | Returns the canonical network name or `null`.            |
+| `share(network, params, options?)`        | Builds and opens a share URL.                             |
+| `openShareUrl(url, options?, features?)`  | Opens an already-built URL.                              |
+| `resolveWindowFeatures(options?)`         | Returns a `window.open` feature string.                  |
+| `canShareNatively(navigator?)`            | Detects the Web Share API.                               |
+| `shareNatively(data, navigator?)`         | Opens the native share sheet.                            |
+
+### Registry and helpers
+
+```ts
+import {
+  isShareNetwork,
+  networks,
+  networkNames,
+  resolveNetwork,
+  NETWORK_ALIASES,
+} from 'share.it';
+```
+
+`networks` is the declarative registry. `networkNames` lists canonical names.
+`NETWORK_ALIASES` currently contains `{ twitter: 'x' }`. Names are resolved
+case-insensitively.
+
+### Errors
+
+```ts
+import { ShareItError } from 'share.it';
+
+try {
+  createShareUrl('facebook', {});
+} catch (error) {
+  if (error instanceof ShareItError) {
+    console.error(error.code); // MISSING_PARAM
   }
-});
-
-share.init();
+}
 ```
 
-### Facebook
+| Code                 | Meaning                                             |
+| -------------------- | --------------------------------------------------- |
+| `UNKNOWN_NETWORK`    | The network name is not registered.                 |
+| `MISSING_PARAM`      | A required value is missing or the URL would be empty. |
+| `INVALID_PARAM`      | A value is malformed, such as a Mastodon instance.  |
+| `NO_SHARE_ATTRIBUTE` | The element has no supported `data-share-*` attribute. |
+| `WINDOW_UNAVAILABLE` | `window.open` was called outside a browser.         |
+| `DOM_UNAVAILABLE`    | `init()` was called without a document or root.     |
+
+### TypeScript
+
+All public types are exported:
+
+```ts
+import type {
+  NetworkDefinition,
+  NetworkName,
+  ShareItOptions,
+  ShareParams,
+  ShareNetworkName,
+  WindowSpecs,
+} from 'share.it';
+```
+
+## Migration from v1
 
 ```html
-<button
-  data-share
-  data-share-facebook
-  data-share-facebook-url="http://example.com"
->
-  Share me!
+<!-- v1 -->
+<button data-share data-share-facebook data-share-facebook-url="https://example.com">
+  Share
 </button>
+
+<!-- v2 -->
+<button data-share-facebook-url="https://example.com">Share</button>
 ```
 
-### Twitter
+- The bare `data-share` marker and the `data-share-<network>` marker are gone.
+  Only parameter attributes are read.
+- Removed networks: Google+, Digg, StumbleUpon, Delicious, Evernote, WordPress,
+  Buffer, Tumblr, Pocket.
+- Added networks: Bluesky, Threads, Mastodon, Telegram, email, Hacker News.
+- `twitter` still works as an alias for `x`.
+- Bower support is gone.
+- `ShareIt.init()` returns the instance; `destroy()` is new.
+- `specs` is merged with the defaults instead of replacing them.
+- The package ships ESM, CommonJS, source maps, and TypeScript declarations.
+- Version 2.0.0.
 
-```html
-<button
-  data-share
-  data-share-twitter
-  data-share-twitter-url="http://example.com"
-  data-share-twitter-title="May the force be with you!"
-  data-share-twitter-via="cezar_luiz"
-  data-share-twitter-hashtags="one,two,thre"
->
-  Share me!
-</button>
+## Browser support
+
+The build targets ES2020. It works in every current evergreen browser. The
+native Web Share helpers are optional and feature-detected.
+
+## Development
+
+Node.js 26.9+ is required for the `node:bench` benchmark runner.
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run test:coverage
+npm run build
+npm run size
+npm run bench
 ```
 
-### Google+
-
-```html
-<button
-  data-share
-  data-share-google
-  data-share-google-url="http://example.com"
->
-  Share me!
-</button>
-```
-
-### Pinterest
-
-```html
-<button
-  data-share
-  data-share-pinterest
-  data-share-pinterest-url="http://example.com"
-  data-share-pinterest-img="http://example.com/image.jpg"
-  data-share-pinterest-is-video="1"
-  data-share-pinterest-title="Awesome JS library!"
->
-  Share me!
-</button>
-```
-
-### Linked In
-
-```html
-<button
-  data-share
-  data-share-linkedin
-  data-share-linkedin-url="http://example.com"
-  data-share-linkedin-title="My awesome article!"
-  data-share-linkedin-summary="Description here"
-  data-share-linkedin-source="The New York Times"
->
-  Share me!
-</button>
-```
-
-### Buffer
-
-```html
-<button
-  data-share
-  data-share-buffer
-  data-share-buffer-url="http://example.com"
-  data-share-buffer-title="Share It on Buffer!"
->
-  Share me!
-</button>
-```
-
-### Tumblr
-
-```html
-<button
-  data-share
-  data-share-tumblr
-  data-share-tumblr-url="http://example.com"
-  data-share-tumblr-title="Share It on Tumblr!"
-  data-share-tumblr-desc="Description of my Tumblr!"
->
-  Share me!
-</button>
-```
-
-### Digg
-
-```html
-<button
-  data-share
-  data-share-digg
-  data-share-digg-url="http://example.com"
-  data-share-digg-title="Share It on Digg!"
->
-  Share me!
-</button>
-```
-
-### StumbleUpon
-
-```html
-<button
-  data-share
-  data-share-su
-  data-share-su-url="http://example.com"
-  data-share-su-title="Share It on StumbleUpon!"
->
-  Share me!
-</button>
-```
-
-### Delicious
-
-```html
-<button
-  data-share
-  data-share-delicious
-  data-share-delicious-url="http://example.com"
-  data-share-delicious-title="Save my link on Delicious!"
->
-  Share me!
-</button>
-```
-
-### Reddit
-
-```html
-<button
-  data-share
-  data-share-reddit
-  data-share-reddit-url="http://example.com"
-  data-share-reddit-title="Share on Reddit!"
->
-  Share me!
-</button>
-```
-
-### Evernote
-
-```html
-<button
-  data-share
-  data-share-evernote
-  data-share-evernote-url="http://example.com"
-  data-share-evernote-title="Save my link on Evernote!"
->
-  Share me!
-</button>
-```
-
-### Wordpress
-
-```html
-<button
-  data-share
-  data-share-wp
-  data-share-wp-url="http://example.com"
-  data-share-wp-title="Share on Wordpress!"
-  data-share-wp-desc="Description of my link!"
-  data-share-wp-img="http://example.com/image.jpg"
->
-  Share me!
-</button>
-```
-
-### Pocket
-
-```html
-<button
-  data-share
-  data-share-pocket
-  data-share-pocket-url="http://example.com"
-  data-share-pocket-title="Read later on Pocket!"
->
-  Share me!
-</button>
-```
-
-### Whatsapp
-
-```html
-<button
-  data-share
-  data-share-whatsapp
-  data-share-whatsapp-text="Share any text on Whatsapp like a message! PS: Works only in smartphones."
->
-  Share me!
-</button>
-```
+Benchmark results and methodology: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## License
 
 MIT.
-
-Do you like? Fork and contribute :D
-
-Made with :heart:

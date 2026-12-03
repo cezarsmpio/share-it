@@ -1,0 +1,34 @@
+# Captured 2026-12-03T11:41:13Z
+# node v26.13.1
+
+## URL builders (node:bench, isolation=none)
+(node:2503090) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+benchmark | samples | mean rate | 95% CI | median rate | warning
+facebook / legacy | 25 | 906.80k ops/s | [821.06k ops/s, 992.54k ops/s] | 982.73k ops/s | noisy, skewed
+facebook / v2 baseline | 25 | 1.00M ops/s | [897.64k ops/s, 1.10M ops/s] | 1.08M ops/s | noisy, skewed
+facebook / v2 current | 25 | 955.94k ops/s | [854.31k ops/s, 1.06M ops/s] | 1.02M ops/s | noisy, skewed
+x / legacy | 25 | 379.81k ops/s | [347.58k ops/s, 412.05k ops/s] | 404.65k ops/s | noisy, skewed
+x / v2 baseline | 25 | 369.95k ops/s | [345.00k ops/s, 394.89k ops/s] | 390.50k ops/s | noisy, skewed
+x / v2 current | 25 | 392.75k ops/s | [390.20k ops/s, 395.31k ops/s] | 394.06k ops/s |
+pinterest / legacy | 25 | 380.78k ops/s | [366.79k ops/s, 394.78k ops/s] | 395.78k ops/s | noisy, skewed
+pinterest / v2 baseline | 25 | 433.42k ops/s | [429.40k ops/s, 437.44k ops/s] | 436.19k ops/s |
+pinterest / v2 current | 25 | 423.27k ops/s | [412.95k ops/s, 433.58k ops/s] | 432.19k ops/s | noisy, skewed
+mastodon / v2 baseline | 25 | 356.70k ops/s | [338.36k ops/s, 375.03k ops/s] | 371.90k ops/s | noisy, skewed
+mastodon / v2 current | 25 | 353.78k ops/s | [352.01k ops/s, 355.55k ops/s] | 354.33k ops/s |
+email / v2 baseline | 25 | 361.98k ops/s | [323.23k ops/s, 400.72k ops/s] | 394.99k ops/s | noisy, skewed
+email / v2 current | 25 | 387.73k ops/s | [379.39k ops/s, 396.07k ops/s] | 391.77k ops/s | noisy, skewed
+
+13 completed, 0 failed, 0 skipped
+
+## DOM scenarios
+(node:2503207) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+benchmark | samples | mean rate | 95% CI | median rate | warning
+init 1,000 buttons / delegated | 25 | 2.58M ops/s | [2.00M ops/s, 3.17M ops/s] | 3.47M ops/s | noisy
+init 1,000 buttons / per-element listeners | 25 | 4.34k ops/s | [4.23k ops/s, 4.44k ops/s] | 4.33k ops/s | noisy, skewed
+click / delegated | 25 | 105.06k ops/s | [103.39k ops/s, 106.73k ops/s] | 106.54k ops/s | skewed
+click / per-element listener | 25 | 197.03k ops/s | [193.34k ops/s, 200.71k ops/s] | 201.02k ops/s | skewed
+read attributes and build URL | 25 | 398.43k ops/s | [373.87k ops/s, 422.99k ops/s] | 418.10k ops/s | noisy, skewed
+
+5 completed, 0 failed, 0 skipped
