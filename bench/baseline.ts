@@ -1,7 +1,3 @@
-/**
- * Frozen copy of the first v2 implementation. It exists so later benchmarks
- * can compare the optimized library against the real starting point.
- */
 interface BaselineParams {
   url?: string;
   title?: string;
@@ -15,8 +11,7 @@ interface BaselineParams {
 }
 
 type Source =
-  | Exclude<keyof BaselineParams, 'hashtags'>
-  | ((params: BaselineParams) => string | undefined);
+  Exclude<keyof BaselineParams, 'hashtags'> | ((params: BaselineParams) => string | undefined);
 
 interface BaselineDefinition {
   url: string;
@@ -95,10 +90,7 @@ const baselineNetworks: Record<string, BaselineDefinition> = {
   },
 };
 
-function resolveInstance(
-  definition: BaselineDefinition,
-  instance: string | undefined,
-): string {
+function resolveInstance(definition: BaselineDefinition, instance: string | undefined): string {
   if (!definition.url.includes('{instance}')) return definition.url;
 
   const value = instance?.trim();
@@ -108,10 +100,7 @@ function resolveInstance(
   return definition.url.replace('{instance}', parsed.host);
 }
 
-export function baselineCreateShareUrl(
-  network: string,
-  params: BaselineParams = {},
-): string {
+export function baselineCreateShareUrl(network: string, params: BaselineParams = {}): string {
   const definition = baselineNetworks[network];
   if (!definition) throw new Error(`Unknown baseline network: ${network}`);
 

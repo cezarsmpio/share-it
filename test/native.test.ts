@@ -11,14 +11,15 @@ describe('native Web Share API', () => {
   test('reports availability', () => {
     assert.equal(canShareNatively(undefined), false);
     assert.equal(canShareNatively({} as unknown as FakeNavigator), false);
-    assert.equal(canShareNatively({ share: async () => {} }), true);
+    assert.equal(canShareNatively({ share: () => Promise.resolve() }), true);
   });
 
   test('shares when available', async () => {
     const calls: ShareData[] = [];
     const navigator: FakeNavigator = {
-      share: async (data) => {
+      share: (data) => {
         calls.push(data);
+        return Promise.resolve();
       },
     };
 
@@ -29,8 +30,9 @@ describe('native Web Share API', () => {
   test('returns false when the platform cannot share the payload', async () => {
     let called = false;
     const navigator: FakeNavigator = {
-      share: async () => {
+      share: () => {
         called = true;
+        return Promise.resolve();
       },
       canShare: () => false,
     };
@@ -41,10 +43,10 @@ describe('native Web Share API', () => {
 
   test('returns false when the user cancels', async () => {
     const navigator: FakeNavigator = {
-      share: async () => {
+      share: () => {
         const error = new Error('cancelled');
         error.name = 'AbortError';
-        throw error;
+        return Promise.reject(error);
       },
     };
 
@@ -53,9 +55,7 @@ describe('native Web Share API', () => {
 
   test('rethrows unexpected sharing errors', async () => {
     const navigator: FakeNavigator = {
-      share: async () => {
-        throw new Error('boom');
-      },
+      share: () => Promise.reject(new Error('boom')),
     };
 
     await assert.rejects(() => shareNatively({ url: 'https://example.com' }, navigator), /boom/);

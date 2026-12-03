@@ -1,20 +1,20 @@
 # Size-reduction pass (final)
 # node v26.13.1
-(node:2520005) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(node:2526254) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 benchmark | samples | mean rate | 95% CI | median rate | warning
-facebook / legacy | 25 | 994.88k ops/s | [975.80k ops/s, 1.01M ops/s] | 988.63k ops/s | 
-facebook / v2 baseline | 25 | 1.01M ops/s | [981.46k ops/s, 1.04M ops/s] | 1.03M ops/s | noisy, skewed
-facebook / v2 current | 25 | 2.25M ops/s | [2.06M ops/s, 2.45M ops/s] | 2.27M ops/s | noisy, skewed
-x / legacy | 25 | 413.78k ops/s | [409.57k ops/s, 417.99k ops/s] | 417.13k ops/s | skewed
-x / v2 baseline | 25 | 386.48k ops/s | [378.89k ops/s, 394.08k ops/s] | 393.36k ops/s | 
-x / v2 current | 25 | 636.65k ops/s | [627.21k ops/s, 646.08k ops/s] | 643.61k ops/s | skewed
-pinterest / legacy | 25 | 403.84k ops/s | [399.54k ops/s, 408.14k ops/s] | 402.28k ops/s | 
-pinterest / v2 baseline | 25 | 429.47k ops/s | [421.91k ops/s, 437.03k ops/s] | 432.97k ops/s | skewed
-pinterest / v2 current | 25 | 874.45k ops/s | [856.81k ops/s, 892.10k ops/s] | 868.35k ops/s | 
-mastodon / v2 baseline | 25 | 361.30k ops/s | [355.39k ops/s, 367.21k ops/s] | 365.01k ops/s | skewed
-mastodon / v2 current | 25 | 709.98k ops/s | [700.32k ops/s, 719.65k ops/s] | 717.53k ops/s | skewed
-email / v2 baseline | 25 | 371.91k ops/s | [347.05k ops/s, 396.77k ops/s] | 389.18k ops/s | noisy, skewed
-email / v2 current | 25 | 987.67k ops/s | [937.85k ops/s, 1.04M ops/s] | 1.00M ops/s | noisy, skewed
+facebook / legacy | 25 | 985.10k ops/s | [954.85k ops/s, 1.02M ops/s] | 1.01M ops/s | noisy
+facebook / v2 baseline | 25 | 976.22k ops/s | [914.34k ops/s, 1.04M ops/s] | 1.03M ops/s | noisy, skewed
+facebook / v2 current | 25 | 2.25M ops/s | [2.04M ops/s, 2.45M ops/s] | 2.38M ops/s | noisy, skewed
+x / legacy | 25 | 409.91k ops/s | [403.15k ops/s, 416.67k ops/s] | 412.55k ops/s |
+x / v2 baseline | 25 | 386.28k ops/s | [380.16k ops/s, 392.40k ops/s] | 390.85k ops/s |
+x / v2 current | 25 | 592.91k ops/s | [569.75k ops/s, 616.08k ops/s] | 623.25k ops/s | noisy, skewed
+pinterest / legacy | 25 | 403.27k ops/s | [397.37k ops/s, 409.16k ops/s] | 405.54k ops/s |
+pinterest / v2 baseline | 25 | 446.07k ops/s | [443.22k ops/s, 448.92k ops/s] | 444.75k ops/s |
+pinterest / v2 current | 25 | 907.46k ops/s | [882.84k ops/s, 932.08k ops/s] | 906.38k ops/s | noisy, skewed
+mastodon / v2 baseline | 25 | 366.35k ops/s | [363.65k ops/s, 369.06k ops/s] | 366.48k ops/s |
+mastodon / v2 current | 25 | 686.37k ops/s | [673.09k ops/s, 699.65k ops/s] | 694.04k ops/s | skewed
+email / v2 baseline | 25 | 389.35k ops/s | [385.98k ops/s, 392.72k ops/s] | 390.55k ops/s |
+email / v2 current | 25 | 977.74k ops/s | [926.51k ops/s, 1.03M ops/s] | 989.13k ops/s | noisy, skewed
 
 13 completed, 0 failed, 0 skipped

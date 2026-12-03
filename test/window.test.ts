@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict';
 import { Window } from 'happy-dom';
 import { beforeEach, describe, test } from 'node:test';
-import {
-  DEFAULT_WINDOW_SPECS,
-  resolveWindowFeatures,
-  share,
-  ShareItError,
-} from '../src/index.ts';
+import { DEFAULT_WINDOW_SPECS, resolveWindowFeatures, share, ShareItError } from '../src/index.ts';
+import { openShareUrlIn } from '../src/window.ts';
 
 const window = new Window({ url: 'https://example.com/page' });
 
@@ -43,6 +39,35 @@ describe('window features', () => {
   });
 });
 
+describe('openShareUrlIn()', () => {
+  test('opens in an explicit view', () => {
+    const calls: unknown[][] = [];
+    const view = {
+      open: (...args: unknown[]) => {
+        calls.push(args);
+        return null;
+      },
+    } as unknown as Parameters<typeof openShareUrlIn>[0];
+
+    const result = openShareUrlIn(view, 'https://example.com', { target: '_self' }, 'width=1');
+
+    assert.equal(result, null);
+    assert.deepEqual(calls, [['https://example.com', '_self', 'width=1']]);
+  });
+
+  test('falls back to the global window', () => {
+    const calls: unknown[][] = [];
+    window.open = ((...args: unknown[]) => {
+      calls.push(args);
+      return null;
+    }) as unknown as typeof window.open;
+
+    openShareUrlIn(undefined, 'https://example.com', { target: '_self' }, 'width=2');
+
+    assert.deepEqual(calls, [['https://example.com', '_self', 'width=2']]);
+  });
+});
+
 describe('share()', () => {
   test('opens the generated URL with configured window options', () => {
     const calls: unknown[][] = [];
@@ -52,10 +77,14 @@ describe('share()', () => {
       return marker;
     }) as unknown as typeof window.open;
 
-    const result = share('facebook', { url: 'https://example.com/post' }, {
-      target: '_self',
-      specs: { width: 720 },
-    });
+    const result = share(
+      'facebook',
+      { url: 'https://example.com/post' },
+      {
+        target: '_self',
+        specs: { width: 720 },
+      },
+    );
 
     assert.equal(result, marker);
     assert.deepEqual(calls, [

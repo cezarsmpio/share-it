@@ -11,23 +11,19 @@ import type {
 } from './types.ts';
 import { createShareUrl } from './url.ts';
 import {
+  DEFAULT_TARGET,
   DEFAULT_WINDOW_SPECS,
   openShareUrlIn,
   resolveWindowFeatures,
 } from './window.ts';
 
-/** Returns the current document or throws a clear SSR error. */
 export function getDocument(): Document {
   if (typeof document === 'undefined') {
-    throw new ShareItError(
-      'DOM_UNAVAILABLE',
-      'DOM unavailable',
-    );
+    throw new ShareItError('DOM_UNAVAILABLE', 'DOM unavailable');
   }
   return document;
 }
 
-/** Finds the first supported network referenced by the element's attributes. */
 export function getShareNetwork(element: Element): NetworkName | null {
   for (const attribute of element.attributes) {
     const info = getShareAttribute(attribute.name);
@@ -42,14 +38,10 @@ interface CollectedShare {
   params: Record<string, string>;
 }
 
-/**
- * Reads supported share attributes in one pass. When `network` is supplied,
- * attributes for other networks are ignored, which lets callers that already
- * know the network skip detection.
- */
 function collectShareAttributes(element: Element, network?: NetworkName): CollectedShare {
   const params: Record<string, string> = {};
   let detected = network ?? null;
+  // Mastodon's instance modifier can appear before the identifying attribute.
   let pendingInstance: string | undefined;
 
   for (const attribute of element.attributes) {
@@ -74,36 +66,25 @@ function collectShareAttributes(element: Element, network?: NetworkName): Collec
   return { network: detected, params };
 }
 
-/** Reads all `data-share-<network>-*` attributes for a network. */
 export function readShareParams(element: Element, network: NetworkName): ShareParams {
   return collectShareAttributes(element, network).params as ShareParams;
 }
 
-/** Reads the network and parameters from an element in one pass. */
 export function getShareParams(element: Element): ParsedShareParams {
   const collected = collectShareAttributes(element);
   if (!collected.network) {
-    throw new ShareItError(
-      'NO_SHARE_ATTRIBUTE',
-      'No share attributes found',
-    );
+    throw new ShareItError('NO_SHARE_ATTRIBUTE', 'No share attributes found');
   }
   return collected as ParsedShareParams;
 }
 
-/** Builds a share URL from an element's data attributes. */
 export function getShareUrl(element: Element): string {
   const { network, params } = getShareParams(element);
   return createShareUrl(network, params);
 }
 
-/** Finds the nearest share element between a click target and the root. */
-export function findShareElement(
-  target: EventTarget | null,
-  root: ShareRoot,
-): Element | null {
-  let element =
-    target && (target as Node).nodeType === 1 ? (target as Element) : null;
+export function findShareElement(target: EventTarget | null, root: ShareRoot): Element | null {
+  let element = target && (target as Node).nodeType === 1 ? (target as Element) : null;
 
   while (element) {
     if (getShareNetwork(element)) return element;
@@ -114,12 +95,6 @@ export function findShareElement(
   return null;
 }
 
-/**
- * Binds delegated click handling for every `data-share-*` element under a root.
- *
- * The constructor is DOM-free, so the class can be imported and instantiated
- * during server rendering. Call {@link init} in the browser.
- */
 export class ShareIt {
   readonly options: ResolvedShareItOptions;
 
@@ -130,19 +105,13 @@ export class ShareIt {
   constructor(options: ShareItOptions = {}) {
     this.options = {
       specs: { ...DEFAULT_WINDOW_SPECS, ...options.specs },
-      target: options.target ?? '_blank',
+      target: options.target ?? DEFAULT_TARGET,
       newTab: options.newTab ?? false,
       root: options.root,
     };
-    this.listener = (event) => this.handleClick(event);
+    this.listener = this.handleClick.bind(this);
   }
 
-  /**
-   * Starts listening for share clicks.
-   *
-   * @param root Element or document to delegate from. Defaults to
-   * {@link ShareItOptions.root}, then `document`.
-   */
   init(root?: ShareRoot): this {
     if (this.root) this.destroy();
     const target = root ?? this.options.root ?? getDocument();
@@ -151,7 +120,6 @@ export class ShareIt {
     return this;
   }
 
-  /** Removes the delegated listener. Safe to call more than once. */
   destroy(): this {
     if (this.root) {
       this.root.removeEventListener('click', this.listener);
@@ -160,12 +128,13 @@ export class ShareIt {
     return this;
   }
 
-  /** Returns the popup feature string used by this instance. */
   getSpecs(): string {
-    return (this.features ??= resolveWindowFeatures(this.options));
+    if (this.features !== undefined) return this.features;
+
+    this.features = resolveWindowFeatures(this.options);
+    return this.features;
   }
 
-  /** Backwards-compatible name for {@link getShareUrl}. */
   getMediaUrl(element: Element): string {
     return getShareUrl(element);
   }
@@ -177,11 +146,10 @@ export class ShareIt {
     if (!element) return;
 
     event.preventDefault();
-    openShareUrlIn(
-      element.ownerDocument.defaultView,
-      getShareUrl(element),
-      this.options,
-      this.getSpecs(),
-    );
+
+    const url = getShareUrl(element);
+    const view = element.ownerDocument.defaultView;
+
+    openShareUrlIn(view, url, this.options, this.getSpecs());
   }
 }

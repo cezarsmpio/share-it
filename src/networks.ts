@@ -31,10 +31,8 @@ function formatHashtags(value: string | readonly string[] | undefined): string |
 }
 
 /**
- * Declarative registry of supported networks.
- *
- * Order matters only when an element carries attributes for more than one
- * network: the first attribute in the element's attribute list wins.
+ * Order matters when an element carries attributes for more than one network:
+ * the first attribute in the element's attribute list wins.
  */
 export const networks = Object.freeze({
   facebook: {
@@ -150,41 +148,38 @@ export const networks = Object.freeze({
   },
 } as const satisfies Record<NetworkName, NetworkDefinition>);
 
-/** Canonical network names in registry order. */
 export const networkNames: readonly NetworkName[] = Object.freeze(
   Object.keys(networks) as NetworkName[],
 );
 
-/** Networks renamed by a platform; old attribute names keep working. */
 export const NETWORK_ALIASES = {
   twitter: 'x',
 } as const satisfies Readonly<Record<string, NetworkName>>;
 
 const EMPTY_ALIASES: readonly string[] = Object.freeze([]);
-const X_ALIASES: readonly string[] = Object.freeze(['twitter']);
-
-/** Returns the aliases registered for a canonical network. */
-export function getNetworkAliases(network: NetworkName): readonly string[] {
-  return network === 'x' ? X_ALIASES : EMPTY_ALIASES;
-}
-
+const aliasesByNetwork: Partial<Record<NetworkName, readonly string[]>> = {};
 const networkLookup: Record<string, NetworkDefinition> = Object.assign(
   Object.create(null),
   networks,
-  { twitter: networks.x },
 );
 
-/** Resolves a canonical name or alias to its definition. */
+for (const [alias, network] of Object.entries(NETWORK_ALIASES)) {
+  networkLookup[alias] = networks[network];
+  aliasesByNetwork[network] = Object.freeze([...(aliasesByNetwork[network] ?? []), alias]);
+}
+
+export function getNetworkAliases(network: NetworkName): readonly string[] {
+  return aliasesByNetwork[network] ?? EMPTY_ALIASES;
+}
+
 export function resolveNetwork(name: string): NetworkDefinition | undefined {
   return networkLookup[name.toLowerCase()];
 }
 
-/** Type guard for canonical names and aliases. */
 export function isShareNetwork(name: string): name is ShareNetworkName {
   return resolveNetwork(name) !== undefined;
 }
 
-/** Parsed meaning of one supported data attribute. */
 export interface ShareAttributeInfo {
   readonly network: NetworkName;
   readonly param: ShareParamName;
@@ -205,7 +200,6 @@ for (const network of networkNames) {
   }
 }
 
-/** Looks up a data attribute without allocating. */
 export function getShareAttribute(name: string): ShareAttributeInfo | undefined {
   return shareAttributes[name] ?? shareAttributes[name.toLowerCase()];
 }

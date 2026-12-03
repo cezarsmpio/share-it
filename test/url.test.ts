@@ -40,10 +40,7 @@ describe('createShareUrl', () => {
   });
 
   test('twitter is an alias for x', () => {
-    assert.equal(
-      createShareUrl('twitter', { url: URL }),
-      createShareUrl('x', { url: URL }),
-    );
+    assert.equal(createShareUrl('twitter', { url: URL }), createShareUrl('x', { url: URL }));
   });
 
   test('network names are case-insensitive', () => {
@@ -212,6 +209,13 @@ describe('createShareUrl', () => {
   test('rejects a non-http mastodon instance protocol', () => {
     assert.throws(
       () => createShareUrl('mastodon', { text: 'Hi', instance: 'ftp://fosstodon.org' }),
+      (error: unknown) => error instanceof ShareItError && error.code === 'INVALID_PARAM',
+    );
+  });
+
+  test('rejects credentials in a mastodon instance', () => {
+    assert.throws(
+      () => createShareUrl('mastodon', { text: 'Hi', instance: 'https://user:pass@fosstodon.org' }),
       (error: unknown) => error instanceof ShareItError && error.code === 'INVALID_PARAM',
     );
   });

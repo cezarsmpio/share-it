@@ -1,10 +1,3 @@
-/**
- * The v1 URL builder, kept only as a benchmark reference.
- *
- * It is deliberately not shipped: it encodes the whole URL with `encodeURI`,
- * substitutes `{placeholders}` with a regular expression, and rebuilds network
- * metadata while handling a click.
- */
 const legacyNetworks: Record<string, { url: string; strings: string[] }> = {
   facebook: {
     url: 'http://www.facebook.com/sharer.php?s=100&u={url}',
@@ -46,18 +39,20 @@ export interface LegacyParams {
   source?: string;
 }
 
+function legacyValue(key: string, params: LegacyParams): string | undefined {
+  if (key === 'img') return params.image;
+  if (key === 'text') return params.text ?? params.title;
+  return params[key as keyof LegacyParams];
+}
+
 export function legacyBuildShareUrl(network: string, params: LegacyParams): string {
   const definition = legacyNetworks[network];
   if (!definition) throw new Error(`Unknown legacy network: ${network}`);
 
   const values: Record<string, string> = {};
+
   for (const key of definition.strings) {
-    const value =
-      key === 'img'
-        ? params.image
-        : key === 'text'
-          ? params.text ?? params.title
-          : params[key as keyof LegacyParams];
+    const value = legacyValue(key, params);
     if (typeof value === 'string') values[key] = value;
   }
 

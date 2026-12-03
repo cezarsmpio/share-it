@@ -56,9 +56,7 @@ afterEach(() => {
 
 describe('DOM binding', () => {
   test('does not require a bare data-share attribute', () => {
-    const fb = button(
-      '<button data-share-facebook-url="https://example.com/post">Share</button>',
-    );
+    const fb = button('<button data-share-facebook-url="https://example.com/post">Share</button>');
     mount().init(document);
 
     assert.equal(getShareNetwork(fb), 'facebook');
@@ -102,9 +100,7 @@ describe('DOM binding', () => {
   });
 
   test('merges custom specs with the defaults', () => {
-    const fb = button(
-      '<button data-share-facebook-url="https://example.com/post">Share</button>',
-    );
+    const fb = button('<button data-share-facebook-url="https://example.com/post">Share</button>');
     mount({
       specs: { width: 720, left: 20, resizable: false },
       target: '_self',
@@ -116,9 +112,7 @@ describe('DOM binding', () => {
   });
 
   test('newTab opens without popup features', () => {
-    const fb = button(
-      '<button data-share-facebook-url="https://example.com/post">Share</button>',
-    );
+    const fb = button('<button data-share-facebook-url="https://example.com/post">Share</button>');
     mount({ newTab: true }).init(document);
     click(fb);
 
@@ -166,9 +160,7 @@ describe('DOM binding', () => {
   });
 
   test('destroy removes the listener and a new init does not double-open', () => {
-    const fb = button(
-      '<button data-share-facebook-url="https://example.com/post">Share</button>',
-    );
+    const fb = button('<button data-share-facebook-url="https://example.com/post">Share</button>');
     const share = mount().init(document);
     share.destroy();
     click(fb);
@@ -252,9 +244,7 @@ describe('DOM binding', () => {
   });
 
   test('init defaults to the global document', () => {
-    const fb = button(
-      '<button data-share-facebook-url="https://example.com/post">Share</button>',
-    );
+    const fb = button('<button data-share-facebook-url="https://example.com/post">Share</button>');
     Object.defineProperty(globalThis, 'document', {
       value: document,
       configurable: true,
@@ -281,9 +271,7 @@ describe('DOM binding', () => {
   });
 
   test('the instance method keeps the v1 getMediaUrl name', () => {
-    const fb = button(
-      '<button data-share-facebook-url="https://example.com/post">Share</button>',
-    );
+    const fb = button('<button data-share-facebook-url="https://example.com/post">Share</button>');
     const share = mount();
     assert.equal(
       share.getMediaUrl(fb),

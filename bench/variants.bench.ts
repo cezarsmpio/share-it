@@ -37,9 +37,7 @@ describe('URL builder variants', () => {
   measureBuild('x / v2 current', () => createShareUrl('x', x));
 
   measureBuild('pinterest / legacy', () => legacyBuildShareUrl('pinterest', pinterest));
-  measureBuild('pinterest / v2 baseline', () =>
-    baselineCreateShareUrl('pinterest', pinterest),
-  );
+  measureBuild('pinterest / v2 baseline', () => baselineCreateShareUrl('pinterest', pinterest));
   measureBuild('pinterest / v2 current', () => createShareUrl('pinterest', pinterest));
 
   measureBuild('mastodon / v2 baseline', () => baselineCreateShareUrl('mastodon', mastodon));

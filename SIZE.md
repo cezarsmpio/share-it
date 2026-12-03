@@ -7,21 +7,21 @@ slowing the measured hot paths.
 
 Measured from the tsdown build with `npm run size` (gzip level 9 and brotli).
 
-| Artifact | Before | After | Reduction |
-| --- | ---: | ---: | ---: |
-| ESM raw | 7.23 kB | 6.22 kB | **-14.0%** |
-| ESM gzip | 2.77 kB | **2.45 kB** | **-11.6%** |
-| ESM brotli | 2.42 kB | 2.11 kB | **-12.8%** |
-| CJS raw | 7.40 kB | 6.40 kB | **-13.5%** |
-| CJS gzip | 2.82 kB | **2.50 kB** | **-11.3%** |
-| CJS brotli | 2.45 kB | 2.15 kB | **-12.2%** |
+| Artifact   |  Before |       After |  Reduction |
+| ---------- | ------: | ----------: | ---------: |
+| ESM raw    | 7.23 kB |     6.35 kB | **-12.2%** |
+| ESM gzip   | 2.77 kB | **2.51 kB** |  **-9.4%** |
+| ESM brotli | 2.42 kB |     2.16 kB | **-10.7%** |
+| CJS raw    | 7.40 kB |     6.53 kB | **-11.8%** |
+| CJS gzip   | 2.82 kB | **2.56 kB** |  **-9.2%** |
+| CJS brotli | 2.45 kB |     2.19 kB | **-10.6%** |
 
 `npm run size` output after the change:
 
 ```text
 file                        raw       gzip     brotli
-dist/index.js           6.22 kB    2.45 kB    2.11 kB
-dist/index.cjs          6.40 kB    2.50 kB    2.15 kB
+dist/index.js           6.35 kB    2.51 kB    2.16 kB
+dist/index.cjs          6.53 kB    2.56 kB    2.19 kB
 ```
 
 ## What was reduced
@@ -45,24 +45,24 @@ removed or renamed.
 
 Benchmarks were rerun with `node:bench` after the size pass:
 
-| Benchmark | Before size pass | After size pass | Change |
-| --- | ---: | ---: | ---: |
-| Facebook URL | 1.41M ops/s | 2.27M ops/s | **+61%** |
-| X URL | 460.1k ops/s | 643.6k ops/s | **+40%** |
-| Pinterest URL | 608.7k ops/s | 868.4k ops/s | **+43%** |
-| Mastodon URL | 561.8k ops/s | 717.5k ops/s | **+28%** |
-| Email URL | 746.5k ops/s | 1.00M ops/s | **+34%** |
-| Read attributes + build URL | 752.7k ops/s | 1.45M ops/s | **+93%** |
-| Click, delegated | 135.6k ops/s | 157.6k ops/s | **+16%** |
-| Init, delegated | 4.33M ops/s | 3.29M ops/s | within noise* |
+| Benchmark                   | Before size pass | After size pass |        Change |
+| --------------------------- | ---------------: | --------------: | ------------: |
+| Facebook URL                |      1.41M ops/s |     2.38M ops/s |      **+69%** |
+| X URL                       |     460.1k ops/s |    623.3k ops/s |      **+35%** |
+| Pinterest URL               |     608.7k ops/s |    906.4k ops/s |      **+49%** |
+| Mastodon URL                |     561.8k ops/s |    694.0k ops/s |      **+24%** |
+| Email URL                   |     746.5k ops/s |    989.1k ops/s |      **+32%** |
+| Read attributes + build URL |     752.7k ops/s |     1.40M ops/s |      **+86%** |
+| Click, delegated            |     135.6k ops/s |    158.2k ops/s |      **+17%** |
+| Init, delegated             |      4.33M ops/s |     2.13M ops/s | within noise* |
 
 \* The init benchmark has high variance and overlapping confidence intervals
-(mean 3.03M before vs 3.17M after). Init code is still one `addEventListener`
-call, and the per-element comparison remains ~500× slower. Raw output:
+(mean 3.03M before vs 2.49M after; runs range 2.1M–4.8M). Init code is still one `addEventListener`
+call, and the per-element comparison remains ~1,000× slower. Raw output:
 [`benchmarks/size-after-variants.txt`](benchmarks/size-after-variants.txt),
 [`benchmarks/size-after-dom.txt`](benchmarks/size-after-dom.txt).
 
-Tests remain green: 68 passing, with 100% line/function coverage and 90.06%
+Tests remain green: 72 passing, with 100% line/function coverage and 90.30%
 branch coverage.
 
 ## Reproduce

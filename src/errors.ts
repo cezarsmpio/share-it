@@ -1,4 +1,3 @@
-/** Machine-readable reasons a share operation can fail. */
 export type ShareItErrorCode =
   | 'UNKNOWN_NETWORK'
   | 'MISSING_PARAM'
@@ -7,9 +6,6 @@ export type ShareItErrorCode =
   | 'WINDOW_UNAVAILABLE'
   | 'DOM_UNAVAILABLE';
 
-/**
- * Error thrown by share.it with a stable `code` for programmatic handling.
- */
 export class ShareItError extends Error {
   readonly code: ShareItErrorCode;
 

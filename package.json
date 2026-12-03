@@ -29,14 +29,16 @@
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90 --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/types.ts\" \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "bench": "node --experimental-bench --bench --bench-isolation=none \"bench/**/*.bench.ts\"",
-    "check": "npm run typecheck && npm test && npm run build && npm run verify:dist && npm run lint:package",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build && npm run verify:dist && npm run lint:package",
     "size": "node scripts/size.ts",
     "prepublishOnly": "npm run check",
     "bench:variants": "node --experimental-bench --bench --bench-isolation=none bench/variants.bench.ts",
     "bench:dom": "node --experimental-bench --bench --bench-isolation=none bench/scenarios.bench.ts",
     "bench:click": "node --experimental-bench --bench --bench-isolation=none bench/click-variants.bench.ts",
     "verify:dist": "node scripts/verify-dist.mjs",
-    "lint:package": "publint"
+    "lint:package": "publint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "repository": {
     "type": "git",
@@ -70,6 +72,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
+    "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "tsdown": "^0.23.8",
     "typescript": "^6.0.3"

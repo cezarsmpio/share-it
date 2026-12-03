@@ -55,9 +55,7 @@ share.init();
 Then put one share attribute on the element that should open the share window:
 
 ```html
-<button data-share-x-url="https://example.com/article">
-  Share on X
-</button>
+<button data-share-x-url="https://example.com/article">Share on X</button>
 
 <button
   data-share-x-url="https://example.com/article"
@@ -112,9 +110,7 @@ WordPress, Buffer, Tumblr, and Pocket were removed in v2.
 </button>
 
 <!-- LinkedIn -->
-<button data-share-linkedin-url="https://example.com/article">
-  Share on LinkedIn
-</button>
+<button data-share-linkedin-url="https://example.com/article">Share on LinkedIn</button>
 
 <!-- Reddit -->
 <button
@@ -203,11 +199,7 @@ import { createShareUrl } from 'share.it';
 
 export function ShareOnBluesky({ url, title }: { url: string; title: string }) {
   return (
-    <a
-      href={createShareUrl('bluesky', { url, title })}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a href={createShareUrl('bluesky', { url, title })} target="_blank" rel="noopener noreferrer">
       Share on Bluesky
     </a>
   );
@@ -257,48 +249,42 @@ interface ShareItOptions {
 }
 ```
 
-| Option   | Default                         | Description                                      |
-| -------- | ------------------------------- | ------------------------------------------------ |
-| `specs`  | `{ width: 550, height: 350 }`   | Window features merged with the default size.    |
-| `target` | `'_blank'`                      | `window.open` target.                            |
-| `newTab` | `false`                         | Skip popup features and open a normal tab.       |
-| `root`   | `document` when `init()` is run | Root for delegated clicks.                       |
+| Option   | Default                         | Description                                   |
+| -------- | ------------------------------- | --------------------------------------------- |
+| `specs`  | `{ width: 550, height: 350 }`   | Window features merged with the default size. |
+| `target` | `'_blank'`                      | `window.open` target.                         |
+| `newTab` | `false`                         | Skip popup features and open a normal tab.    |
+| `root`   | `document` when `init()` is run | Root for delegated clicks.                    |
 
 Boolean feature values are converted to `yes` / `no`.
 
 ### Methods
 
-| Method                  | Description                                                   |
-| ----------------------- | ------------------------------------------------------------- |
-| `init(root?)`           | Starts delegated clicks. Defaults to `root` then `document`.  |
-| `destroy()`             | Removes the listener. Safe to call repeatedly.                |
-| `getSpecs()`            | Returns the `window.open` feature string.                     |
-| `getMediaUrl(element)`  | v1-compatible alias for `getShareUrl(element)`.               |
+| Method                 | Description                                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| `init(root?)`          | Starts delegated clicks. Defaults to `root` then `document`. |
+| `destroy()`            | Removes the listener. Safe to call repeatedly.               |
+| `getSpecs()`           | Returns the `window.open` feature string.                    |
+| `getMediaUrl(element)` | v1-compatible alias for `getShareUrl(element)`.              |
 
 ### Pure functions
 
-| Function                                  | Description                                              |
-| ----------------------------------------- | -------------------------------------------------------- |
-| `createShareUrl(network, params?)`        | Builds a share URL without a DOM.                        |
-| `getShareUrl(element)`                    | Builds a URL from an element's `data-share-*` attributes. |
-| `getShareParams(element)`                 | Returns `{ network, params }` for an element.            |
-| `getShareNetwork(element)`                | Returns the canonical network name or `null`.            |
-| `share(network, params, options?)`        | Builds and opens a share URL.                             |
-| `openShareUrl(url, options?, features?)`  | Opens an already-built URL.                              |
-| `resolveWindowFeatures(options?)`         | Returns a `window.open` feature string.                  |
-| `canShareNatively(navigator?)`            | Detects the Web Share API.                               |
-| `shareNatively(data, navigator?)`         | Opens the native share sheet.                            |
+| Function                                 | Description                                               |
+| ---------------------------------------- | --------------------------------------------------------- |
+| `createShareUrl(network, params?)`       | Builds a share URL without a DOM.                         |
+| `getShareUrl(element)`                   | Builds a URL from an element's `data-share-*` attributes. |
+| `getShareParams(element)`                | Returns `{ network, params }` for an element.             |
+| `getShareNetwork(element)`               | Returns the canonical network name or `null`.             |
+| `share(network, params, options?)`       | Builds and opens a share URL.                             |
+| `openShareUrl(url, options?, features?)` | Opens an already-built URL.                               |
+| `resolveWindowFeatures(options?)`        | Returns a `window.open` feature string.                   |
+| `canShareNatively(navigator?)`           | Detects the Web Share API.                                |
+| `shareNatively(data, navigator?)`        | Opens the native share sheet.                             |
 
 ### Registry and helpers
 
 ```ts
-import {
-  isShareNetwork,
-  networks,
-  networkNames,
-  resolveNetwork,
-  NETWORK_ALIASES,
-} from 'share.it';
+import { isShareNetwork, networks, networkNames, resolveNetwork, NETWORK_ALIASES } from 'share.it';
 ```
 
 `networks` is the declarative registry. `networkNames` lists canonical names.
@@ -319,14 +305,14 @@ try {
 }
 ```
 
-| Code                 | Meaning                                             |
-| -------------------- | --------------------------------------------------- |
-| `UNKNOWN_NETWORK`    | The network name is not registered.                 |
+| Code                 | Meaning                                                |
+| -------------------- | ------------------------------------------------------ |
+| `UNKNOWN_NETWORK`    | The network name is not registered.                    |
 | `MISSING_PARAM`      | A required value is missing or the URL would be empty. |
-| `INVALID_PARAM`      | A value is malformed, such as a Mastodon instance.  |
+| `INVALID_PARAM`      | A value is malformed, such as a Mastodon instance.     |
 | `NO_SHARE_ATTRIBUTE` | The element has no supported `data-share-*` attribute. |
-| `WINDOW_UNAVAILABLE` | `window.open` was called outside a browser.         |
-| `DOM_UNAVAILABLE`    | `init()` was called without a document or root.     |
+| `WINDOW_UNAVAILABLE` | `window.open` was called outside a browser.            |
+| `DOM_UNAVAILABLE`    | `init()` was called without a document or root.        |
 
 ### TypeScript
 
@@ -347,9 +333,7 @@ import type {
 
 ```html
 <!-- v1 -->
-<button data-share data-share-facebook data-share-facebook-url="https://example.com">
-  Share
-</button>
+<button data-share data-share-facebook data-share-facebook-url="https://example.com">Share</button>
 
 <!-- v2 -->
 <button data-share-facebook-url="https://example.com">Share</button>

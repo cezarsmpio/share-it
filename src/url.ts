@@ -1,10 +1,6 @@
 import { ShareItError } from './errors.ts';
 import { resolveNetwork } from './networks.ts';
-import type {
-  NetworkDefinition,
-  ShareNetworkName,
-  ShareParams,
-} from './types.ts';
+import type { NetworkDefinition, ShareNetworkName, ShareParams } from './types.ts';
 
 /**
  * Mastodon instances are supplied by users, so only a host is accepted. This
@@ -34,7 +30,13 @@ function resolveInstance(network: NetworkDefinition, instance: string | undefine
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     invalidInstance(network);
   }
-  if (parsed.pathname !== '/' || parsed.search || parsed.hash) {
+  if (
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== '/' ||
+    parsed.search ||
+    parsed.hash
+  ) {
     invalidInstance(network);
   }
 
@@ -59,12 +61,6 @@ function buildQuery(network: NetworkDefinition, params: ShareParams): string {
   return query;
 }
 
-/**
- * Build a share URL without touching the DOM.
- *
- * @example
- * createShareUrl('bluesky', { url: location.href, title: document.title });
- */
 export function createShareUrl(network: ShareNetworkName, params: ShareParams = {}): string {
   const definition = resolveNetwork(network);
   if (!definition) {
@@ -75,14 +71,13 @@ export function createShareUrl(network: ShareNetworkName, params: ShareParams = 
     for (const required of definition.requires) {
       const value = params[required];
       if (value === undefined || value === '') {
-        throw new ShareItError(
-          'MISSING_PARAM',
-          `Missing "${required}" for ${definition.label}`,
-        );
+        throw new ShareItError('MISSING_PARAM', `Missing "${required}" for ${definition.label}`);
       }
     }
   }
 
   const base = resolveInstance(definition, params.instance);
-  return `${base}?${buildQuery(definition, params)}`;
+  const query = buildQuery(definition, params);
+
+  return `${base}?${query}`;
 }

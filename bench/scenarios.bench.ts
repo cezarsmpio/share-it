@@ -37,7 +37,11 @@ function createFixture(buttonCount: number): Fixture {
   const target = document.querySelector('[data-share-facebook-url]');
   if (!target) throw new Error('fixture did not create a share button');
 
-  return { view, document, target, opens: () => opens };
+  function openCount(): number {
+    return opens;
+  }
+
+  return { view, document, target, opens: openCount };
 }
 
 function bindDirect(
@@ -46,15 +50,15 @@ function bindDirect(
   onClick: (element: Element) => void,
 ): () => void {
   const elements = Array.from(document.querySelectorAll(selector));
-  const listener = (event: Event) => {
+  function handleClick(event: Event): void {
     event.preventDefault();
     onClick(event.currentTarget as Element);
-  };
+  }
 
-  for (const element of elements) element.addEventListener('click', listener);
+  for (const element of elements) element.addEventListener('click', handleClick);
 
   return () => {
-    for (const element of elements) element.removeEventListener('click', listener);
+    for (const element of elements) element.removeEventListener('click', handleClick);
   };
 }
 

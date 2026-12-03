@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { isShareNetwork, networks, networkNames, type NetworkDefinition } from '../src/index.ts';
+import {
+  getNetworkAliases,
+  isShareNetwork,
+  NETWORK_ALIASES,
+  networks,
+  networkNames,
+  resolveNetwork,
+  type NetworkDefinition,
+} from '../src/index.ts';
 
 const REMOVED_NETWORKS = [
   'google',
@@ -77,6 +85,13 @@ describe('network registry', () => {
         name === 'mastodon',
         `${name} instance template mismatch`,
       );
+    }
+  });
+
+  test('keeps every alias resolvable and discoverable', () => {
+    for (const [alias, network] of Object.entries(NETWORK_ALIASES)) {
+      assert.equal(resolveNetwork(alias)?.name, network);
+      assert.equal(getNetworkAliases(network).includes(alias), true);
     }
   });
 

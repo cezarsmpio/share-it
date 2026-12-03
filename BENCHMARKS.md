@@ -5,12 +5,12 @@ runner. No external benchmark framework is involved.
 
 ## Environment
 
-| Item       | Value                     |
-| ---------- | ------------------------- |
-| Node.js    | v26.13.1                  |
-| OS         | Linux x64                 |
-| Runner     | `node:bench`, 25 samples, 5 warmup |
-| Isolation  | `--bench-isolation=none`  |
+| Item      | Value                              |
+| --------- | ---------------------------------- |
+| Node.js   | v26.13.1                           |
+| OS        | Linux x64                          |
+| Runner    | `node:bench`, 25 samples, 5 warmup |
+| Isolation | `--bench-isolation=none`           |
 
 The container this was captured in is shared and reports `noisy` / `skewed` for
 some benchmarks. Use the medians and the direction of the change, not the
@@ -68,13 +68,13 @@ encodes whole URLs with `encodeURI` instead of encoding each query value.
 `bench/scenarios.bench.ts` builds a page with **1,000 share buttons** and
 exercises the real click path through happy-dom.
 
-| Benchmark                                   | Baseline     | Optimized    | Change |
-| ------------------------------------------- | ------------ | ------------ | ------ |
-| Init, delegated (one listener)              | 3.47M ops/s  | 4.33M ops/s  | ~1.25x |
-| Init, per-element listeners (1,000 listeners)| 4.33k ops/s | 4.31k ops/s  | parity |
-| Click, delegated                            | 106.5k ops/s | 135.6k ops/s | **+27%** |
-| Click, per-element listener                 | 201.0k ops/s | 204.9k ops/s | parity |
-| Read attributes + build URL                 | 418.1k ops/s | 752.7k ops/s | **+80%** |
+| Benchmark                                     | Baseline     | Optimized    | Change   |
+| --------------------------------------------- | ------------ | ------------ | -------- |
+| Init, delegated (one listener)                | 3.47M ops/s  | 4.33M ops/s  | ~1.25x   |
+| Init, per-element listeners (1,000 listeners) | 4.33k ops/s  | 4.31k ops/s  | parity   |
+| Click, delegated                              | 106.5k ops/s | 135.6k ops/s | **+27%** |
+| Click, per-element listener                   | 201.0k ops/s | 204.9k ops/s | parity   |
+| Read attributes + build URL                   | 418.1k ops/s | 752.7k ops/s | **+80%** |
 
 ### The delegation trade-off
 
@@ -94,7 +94,7 @@ intentional.
 
 ## Size-reduction pass
 
-A later pass reduced the package from **2.77 kB to 2.45 kB gzip** while making
+A later pass reduced the package from **2.77 kB to 2.51 kB gzip** while making
 the hot paths faster. See [SIZE.md](SIZE.md) for the complete before/after
 table, the reductions applied, and the benchmark guard. Raw results:
 [`benchmarks/size-after-variants.txt`](benchmarks/size-after-variants.txt) and
