@@ -14,8 +14,6 @@ export const DEFAULT_WINDOW_SPECS: WindowSpecs = Object.freeze({
   height: 350,
 });
 
-const DEFAULT_TARGET = '_blank';
-
 /**
  * Turn window options into the feature string expected by `window.open`.
  * `newTab` deliberately disables features so the browser uses a normal tab.
@@ -23,29 +21,9 @@ const DEFAULT_TARGET = '_blank';
 export function resolveWindowFeatures(options: ShareWindowOptions = {}): string {
   if (options.newTab) return '';
 
-  const specs: Record<string, string | number | boolean> = {
-    ...DEFAULT_WINDOW_SPECS,
-    ...options.specs,
-  };
-  const features: string[] = [];
-
-  for (const key of Object.keys(specs)) {
-    const value = specs[key];
-    if (value === undefined) continue;
-    features.push(`${key}=${typeof value === 'boolean' ? (value ? 'yes' : 'no') : value}`);
-  }
-
-  return features.join(',');
-}
-
-function getWindow(): Window {
-  if (typeof window === 'undefined') {
-    throw new ShareItError(
-      'WINDOW_UNAVAILABLE',
-      'Sharing requires a browser window. Use createShareUrl() to build links during SSR.',
-    );
-  }
-  return window;
+  return Object.entries({ ...DEFAULT_WINDOW_SPECS, ...options.specs })
+    .map(([key, value]) => `${key}=${typeof value === 'boolean' ? (value ? 'yes' : 'no') : value}`)
+    .join(',');
 }
 
 /** Opens an already-built share URL in the current window. */
@@ -54,7 +32,14 @@ export function openShareUrl(
   options: ShareWindowOptions = {},
   features?: string,
 ): Window | null {
-  return openShareUrlIn(undefined, url, options, features);
+  if (typeof window === 'undefined') {
+    throw new ShareItError('WINDOW_UNAVAILABLE', 'Window unavailable');
+  }
+  return window.open(
+    url,
+    options.target ?? '_blank',
+    features ?? resolveWindowFeatures(options),
+  );
 }
 
 /** @internal Opens a share URL in a specific window, if one is available. */
@@ -64,12 +49,13 @@ export function openShareUrlIn(
   options: ShareWindowOptions = {},
   features?: string,
 ): Window | null {
-  const target = view ?? getWindow();
-  return target.open(
-    url,
-    options.target ?? DEFAULT_TARGET,
-    features ?? resolveWindowFeatures(options),
-  );
+  return view
+    ? view.open(
+        url,
+        options.target ?? '_blank',
+        features ?? resolveWindowFeatures(options),
+      )
+    : openShareUrl(url, options, features);
 }
 
 /**
@@ -85,13 +71,9 @@ export function share(
   return openShareUrl(createShareUrl(network, params), options);
 }
 
-function getNavigator(): NativeShareNavigator | undefined {
-  return typeof navigator === 'undefined' ? undefined : navigator;
-}
-
 /** Whether the browser exposes the Web Share API. */
 export function canShareNatively(
-  navigatorLike: NativeShareNavigator | undefined = getNavigator(),
+  navigatorLike: NativeShareNavigator | undefined = globalThis.navigator,
 ): boolean {
   return typeof navigatorLike?.share === 'function';
 }
@@ -104,7 +86,7 @@ export function canShareNatively(
  */
 export async function shareNatively(
   data: ShareData,
-  navigatorLike: NativeShareNavigator | undefined = getNavigator(),
+  navigatorLike: NativeShareNavigator | undefined = globalThis.navigator,
 ): Promise<boolean> {
   if (!navigatorLike || typeof navigatorLike.share !== 'function') return false;
   if (navigatorLike.canShare && !navigatorLike.canShare(data)) return false;
@@ -113,7 +95,7 @@ export async function shareNatively(
     await navigatorLike.share(data);
     return true;
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') return false;
+    if ((error as Error)?.name === 'AbortError') return false;
     throw error;
   }
 }

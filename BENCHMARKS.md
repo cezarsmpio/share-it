@@ -92,6 +92,14 @@ decisively on page load and also handles buttons added after `init()`. Direct
 listeners remain slightly faster per click; the trade is documented and
 intentional.
 
+## Size-reduction pass
+
+A later pass reduced the package from **2.77 kB to 2.45 kB gzip** while making
+the hot paths faster. See [SIZE.md](SIZE.md) for the complete before/after
+table, the reductions applied, and the benchmark guard. Raw results:
+[`benchmarks/size-after-variants.txt`](benchmarks/size-after-variants.txt) and
+[`benchmarks/size-after-dom.txt`](benchmarks/size-after-dom.txt).
+
 ## Reproduce
 
 ```bash

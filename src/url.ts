@@ -6,72 +6,57 @@ import type {
   ShareParams,
 } from './types.ts';
 
-function missingParam(network: NetworkDefinition, param: string): ShareItError {
-  return new ShareItError(
-    'MISSING_PARAM',
-    `"${param}" is required to share on ${network.label}`,
-  );
-}
-
 /**
  * Mastodon instances are supplied by users, so only a host is accepted. This
  * keeps the generated URL on the expected host and prevents path injection.
  */
-function resolveInstance(network: NetworkDefinition, instance: string | undefined): string {
-  if (!network.url.includes('{instance}')) return network.url;
+function invalidInstance(network: NetworkDefinition): never {
+  throw new ShareItError('INVALID_PARAM', `Invalid ${network.label} instance`);
+}
 
+function resolveInstance(network: NetworkDefinition, instance: string | undefined): string {
   const fallback = network.defaultInstance;
-  if (instance === undefined) {
-    if (!fallback) {
-      throw new ShareItError('INVALID_PARAM', `${network.label} requires an instance`);
-    }
-    return network.url.replace('{instance}', fallback);
-  }
+  if (!fallback) return network.url;
+  if (instance === undefined) return network.url.replace('{instance}', fallback);
 
   const value = instance.trim();
   if (!value) {
-    throw new ShareItError('INVALID_PARAM', `${network.label} instance cannot be empty`);
+    invalidInstance(network);
   }
 
   let parsed: URL;
   try {
     parsed = new URL(value.includes('://') ? value : `https://${value}`);
   } catch {
-    throw new ShareItError('INVALID_PARAM', `Invalid ${network.label} instance: "${instance}"`);
+    invalidInstance(network);
   }
 
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    throw new ShareItError('INVALID_PARAM', `Invalid ${network.label} instance protocol`);
+    invalidInstance(network);
   }
   if (parsed.pathname !== '/' || parsed.search || parsed.hash) {
-    throw new ShareItError(
-      'INVALID_PARAM',
-      `${network.label} instance must be a host name without a path`,
-    );
+    invalidInstance(network);
   }
 
   return network.url.replace('{instance}', parsed.host);
 }
 
 function buildQuery(network: NetworkDefinition, params: ShareParams): string {
-  const parts: string[] = [];
+  let query = '';
 
   for (const [key, source] of network.query) {
     const value = typeof source === 'function' ? source(params) : params[source];
     if (value === undefined || value === '') continue;
-    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+    query += `${query ? '&' : ''}${key}=${encodeURIComponent(value)}`;
   }
 
-  if (parts.length === 0) {
-    throw new ShareItError(
-      'MISSING_PARAM',
-      `No shareable parameters were provided for ${network.label}`,
-    );
+  if (!query) {
+    throw new ShareItError('MISSING_PARAM', `No parameters for ${network.label}`);
   }
 
   // encodeURIComponent emits %20 for spaces, which works in query strings and
   // in custom schemes such as mailto. URLSearchParams would emit "+".
-  return parts.join('&');
+  return query;
 }
 
 /**
@@ -83,15 +68,21 @@ function buildQuery(network: NetworkDefinition, params: ShareParams): string {
 export function createShareUrl(network: ShareNetworkName, params: ShareParams = {}): string {
   const definition = resolveNetwork(network);
   if (!definition) {
-    throw new ShareItError('UNKNOWN_NETWORK', `Unknown share network: "${network}"`);
+    throw new ShareItError('UNKNOWN_NETWORK', `Unknown network "${network}"`);
   }
 
-  for (const required of definition.requires ?? []) {
-    const value = params[required];
-    if (value === undefined || value === '') throw missingParam(definition, required);
+  if (definition.requires) {
+    for (const required of definition.requires) {
+      const value = params[required];
+      if (value === undefined || value === '') {
+        throw new ShareItError(
+          'MISSING_PARAM',
+          `Missing "${required}" for ${definition.label}`,
+        );
+      }
+    }
   }
 
   const base = resolveInstance(definition, params.instance);
-  const query = buildQuery(definition, params);
-  return `${base}${base.includes('?') ? '&' : '?'}${query}`;
+  return `${base}?${buildQuery(definition, params)}`;
 }

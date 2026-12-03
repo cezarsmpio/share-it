@@ -1,0 +1,12 @@
+# Size-reduction pass (final)
+# node v26.13.1
+(node:2520049) ExperimentalWarning: Benchmarks is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+benchmark | samples | mean rate | 95% CI | median rate | warning
+init 1,000 buttons / delegated | 60 | 3.17M ops/s | [2.97M ops/s, 3.37M ops/s] | 3.29M ops/s | noisy
+init 1,000 buttons / per-element listeners | 60 | 4.26k ops/s | [4.21k ops/s, 4.32k ops/s] | 4.28k ops/s | 
+click / delegated | 60 | 154.31k ops/s | [151.57k ops/s, 157.05k ops/s] | 157.57k ops/s | noisy, skewed
+click / per-element listener | 60 | 203.35k ops/s | [200.32k ops/s, 206.38k ops/s] | 207.46k ops/s | noisy, skewed
+read attributes and build URL | 60 | 1.41M ops/s | [1.37M ops/s, 1.45M ops/s] | 1.45M ops/s | noisy, skewed
+
+5 completed, 0 failed, 0 skipped

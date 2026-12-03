@@ -1,16 +1,16 @@
 # share.it
 
 > Modern sharing for the networks people actually use. TypeScript-first, zero
-> dependencies, under 3 kB gzipped.
+> dependencies, about 2.5 kB gzipped.
 
 share.it turns any button or link into a share link for Facebook, X, LinkedIn,
 Reddit, Pinterest, WhatsApp, Telegram, Bluesky, Threads, Mastodon, email, and
 Hacker News.
 
 - **TypeScript first** — written in TypeScript, shipped with declarations.
+- **About 2.5 kB gzipped** — no dependencies, no runtime helpers.
 - **Framework agnostic** — use the DOM class or the pure URL API with React,
   Vue, Svelte, Solid, Astro, or plain JavaScript.
-- **No dependencies** — no SDKs, trackers, or runtime helpers.
 - **One source of truth** — the same network registry powers the DOM binding and
   the standalone API.
 - **Delegated clicks** — one listener handles every share button, including
@@ -388,6 +388,7 @@ npm run bench
 ```
 
 Benchmark results and methodology: [BENCHMARKS.md](BENCHMARKS.md).
+Size reduction notes: [SIZE.md](SIZE.md).
 
 ## License
 

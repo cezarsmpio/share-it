@@ -6,11 +6,11 @@ import type {
   ShareParams,
 } from './types.ts';
 
-function composeText(params: ShareParams, includeUrl: boolean): string | undefined {
+function composeText(params: ShareParams): string | undefined {
   if (params.text) return params.text;
 
   const title = params.title;
-  const url = includeUrl ? params.url : undefined;
+  const url = params.url;
 
   if (title && url) return `${title} ${url}`;
   return title || url || undefined;
@@ -93,7 +93,7 @@ export const networks = Object.freeze({
     label: 'WhatsApp',
     url: 'https://wa.me/',
     params: ['url', 'title', 'text'],
-    query: [['text', (params: ShareParams) => composeText(params, true)]],
+    query: [['text', composeText]],
   },
   telegram: {
     name: 'telegram',
@@ -110,21 +110,21 @@ export const networks = Object.freeze({
     label: 'Bluesky',
     url: 'https://bsky.app/intent/compose',
     params: ['url', 'title', 'text'],
-    query: [['text', (params: ShareParams) => composeText(params, true)]],
+    query: [['text', composeText]],
   },
   threads: {
     name: 'threads',
     label: 'Threads',
     url: 'https://www.threads.net/intent/post',
     params: ['url', 'title', 'text'],
-    query: [['text', (params: ShareParams) => composeText(params, true)]],
+    query: [['text', composeText]],
   },
   mastodon: {
     name: 'mastodon',
     label: 'Mastodon',
     url: 'https://{instance}/share',
     params: ['instance', 'url', 'title', 'text'],
-    query: [['text', (params: ShareParams) => composeText(params, true)]],
+    query: [['text', composeText]],
     defaultInstance: 'mastodon.social',
   },
   email: {
@@ -134,7 +134,7 @@ export const networks = Object.freeze({
     params: ['url', 'title', 'text', 'subject', 'body'],
     query: [
       ['subject', (params: ShareParams) => params.subject || params.title],
-      ['body', (params: ShareParams) => params.body || composeText(params, true)],
+      ['body', (params: ShareParams) => params.body || composeText(params)],
     ],
   },
   hackernews: {
@@ -160,28 +160,23 @@ export const NETWORK_ALIASES = {
   twitter: 'x',
 } as const satisfies Readonly<Record<string, NetworkName>>;
 
-const aliasesByNetwork = new Map<NetworkName, readonly string[]>();
-for (const [alias, network] of Object.entries(NETWORK_ALIASES)) {
-  const aliases = aliasesByNetwork.get(network) ?? [];
-  aliasesByNetwork.set(network, [...aliases, alias]);
-}
-
 const EMPTY_ALIASES: readonly string[] = Object.freeze([]);
+const X_ALIASES: readonly string[] = Object.freeze(['twitter']);
 
 /** Returns the aliases registered for a canonical network. */
 export function getNetworkAliases(network: NetworkName): readonly string[] {
-  return aliasesByNetwork.get(network) ?? EMPTY_ALIASES;
+  return network === 'x' ? X_ALIASES : EMPTY_ALIASES;
 }
 
-const networkLookup = new Map<string, NetworkDefinition>();
-for (const name of networkNames) networkLookup.set(name, networks[name]);
-for (const [alias, name] of Object.entries(NETWORK_ALIASES)) {
-  networkLookup.set(alias, networks[name]);
-}
+const networkLookup: Record<string, NetworkDefinition> = Object.assign(
+  Object.create(null),
+  networks,
+  { twitter: networks.x },
+);
 
 /** Resolves a canonical name or alias to its definition. */
 export function resolveNetwork(name: string): NetworkDefinition | undefined {
-  return networkLookup.get(name.toLowerCase());
+  return networkLookup[name.toLowerCase()];
 }
 
 /** Type guard for canonical names and aliases. */
@@ -193,25 +188,24 @@ export function isShareNetwork(name: string): name is ShareNetworkName {
 export interface ShareAttributeInfo {
   readonly network: NetworkName;
   readonly param: ShareParamName;
-  /** False for modifiers such as Mastodon's instance. */
   readonly identifies: boolean;
 }
 
-const shareAttributes = new Map<string, ShareAttributeInfo>();
+const shareAttributes: Record<string, ShareAttributeInfo> = Object.create(null);
 for (const network of networkNames) {
   const definition = networks[network];
   for (const prefix of [network, ...getNetworkAliases(network)]) {
     for (const param of definition.params) {
-      shareAttributes.set(`data-share-${prefix}-${param}`, {
+      shareAttributes[`data-share-${prefix}-${param}`] = {
         network,
         param,
         identifies: param !== 'instance',
-      });
+      };
     }
   }
 }
 
 /** Looks up a data attribute without allocating. */
 export function getShareAttribute(name: string): ShareAttributeInfo | undefined {
-  return shareAttributes.get(name) ?? shareAttributes.get(name.toLowerCase());
+  return shareAttributes[name] ?? shareAttributes[name.toLowerCase()];
 }

@@ -21,7 +21,7 @@ export function getDocument(): Document {
   if (typeof document === 'undefined') {
     throw new ShareItError(
       'DOM_UNAVAILABLE',
-      'ShareIt.init() requires a DOM. Call createShareUrl() during server rendering instead.',
+      'DOM unavailable',
     );
   }
   return document;
@@ -29,12 +29,7 @@ export function getDocument(): Document {
 
 /** Finds the first supported network referenced by the element's attributes. */
 export function getShareNetwork(element: Element): NetworkName | null {
-  const attributes = element.attributes;
-
-  for (let index = 0; index < attributes.length; index += 1) {
-    const attribute = attributes.item(index);
-    if (!attribute) continue;
-
+  for (const attribute of element.attributes) {
     const info = getShareAttribute(attribute.name);
     if (info?.identifies) return info.network;
   }
@@ -53,15 +48,11 @@ interface CollectedShare {
  * know the network skip detection.
  */
 function collectShareAttributes(element: Element, network?: NetworkName): CollectedShare {
-  const attributes = element.attributes;
   const params: Record<string, string> = {};
   let detected = network ?? null;
   let pendingInstance: string | undefined;
 
-  for (let index = 0; index < attributes.length; index += 1) {
-    const attribute = attributes.item(index);
-    if (!attribute) continue;
-
+  for (const attribute of element.attributes) {
     const info = getShareAttribute(attribute.name);
     if (!info) continue;
 
@@ -94,10 +85,10 @@ export function getShareParams(element: Element): ParsedShareParams {
   if (!collected.network) {
     throw new ShareItError(
       'NO_SHARE_ATTRIBUTE',
-      'Element has no data-share-<network>-<param> attribute',
+      'No share attributes found',
     );
   }
-  return { network: collected.network, params: collected.params as ShareParams };
+  return collected as ParsedShareParams;
 }
 
 /** Builds a share URL from an element's data attributes. */
@@ -106,16 +97,13 @@ export function getShareUrl(element: Element): string {
   return createShareUrl(network, params);
 }
 
-function isElement(target: EventTarget | null): target is Element {
-  return target !== null && (target as Node).nodeType === 1;
-}
-
 /** Finds the nearest share element between a click target and the root. */
 export function findShareElement(
   target: EventTarget | null,
   root: ShareRoot,
 ): Element | null {
-  let element = isElement(target) ? target : null;
+  let element =
+    target && (target as Node).nodeType === 1 ? (target as Element) : null;
 
   while (element) {
     if (getShareNetwork(element)) return element;
@@ -156,7 +144,7 @@ export class ShareIt {
    * {@link ShareItOptions.root}, then `document`.
    */
   init(root?: ShareRoot): this {
-    this.destroy();
+    if (this.root) this.destroy();
     const target = root ?? this.options.root ?? getDocument();
     target.addEventListener('click', this.listener);
     this.root = target;
