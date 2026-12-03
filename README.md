@@ -374,7 +374,8 @@ native Web Share helpers are optional and feature-detected.
 
 ## Development
 
-Node.js 26.9+ is required for the `node:bench` benchmark runner.
+Node.js 22.18+ is required for the native TypeScript test runner. Node.js 26.9+
+is required for the `node:bench` benchmark runner.
 
 ```bash
 npm install
